@@ -1,12 +1,12 @@
 [tool.poetry]
-name = "rembg"
+name = "rembg-directml"
 version = "0.0.0"  # Managed by poetry-dynamic-versioning
-description = "Remove image background"
-authors = ["Daniel Gatis <danielgatis@gmail.com>"]
+description = "Experimental project to add DirectML support to rembg. Not for use by third parties."
+authors = ["Daniel Gatis <danielgatis@gmail.com>", "atsuo ishimoto <atsuoishimoto@gmail.com>"]
 license = "MIT"
 readme = "README.md"
-homepage = "https://github.com/danielgatis/rembg"
-repository = "https://github.com/danielgatis/rembg"
+homepage = "https://github.com/atsuoishimoto/rembg-directml"
+repository = "https://github.com/atsuoishimoto/rembg-directml"
 keywords = ["remove", "background", "u2net"]
 classifiers = [
     "License :: OSI Approved :: MIT License",
@@ -30,7 +30,7 @@ jsonschema = "^4.25.1"
 numpy = "^2.3.0"
 pillow = "^12.1.0"
 pooch = "^1.8.2"
-pymatting = "^1.1.14"
+pymatting = "^1.1.15"
 scikit-image = "^0.26.0"
 scipy = "^1.16.3"
 tqdm = "^4.67.1"
@@ -43,6 +43,10 @@ onnxruntime-gpu = {version = "^1.23.2", optional = true, markers = "sys_platform
 
 # ROCm backend (optional) - only available on Linux (latest is 1.22.x)
 onnxruntime-rocm = {version = "^1.22.0", optional = true, markers = "sys_platform == 'linux'"}
+
+# DirectML backend (optional) - only available on Windows
+onnxruntime-directml = {version = "^1.24.4", optional = true, markers = "sys_platform == 'win32'"}
+
 
 # CLI dependencies (optional)
 aiohttp = {version = "^3.13.2", optional = true}
@@ -78,6 +82,7 @@ pytest = "^9.0.2"
 cpu = ["onnxruntime"]
 gpu = ["onnxruntime-gpu"]
 rocm = ["onnxruntime-rocm"]
+dml = ["onnxruntime-directml"]
 cli = ["aiohttp", "asyncer", "click", "fastapi", "filetype", "gradio", "python-multipart", "sniffio", "uvicorn", "watchdog"]
 dev = ["bandit", "black", "flake8", "imagehash", "isort", "mypy", "pytest"]
 

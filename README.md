@@ -1,3 +1,10 @@
+> [!WARNING]
+> **This is an experimental project to add DirectML support to [rembg](https://github.com/danielgatis/rembg).**
+> This repository is for internal verification purposes only and must not be used by third parties.
+> After verification, the changes here will be fed back to the upstream rembg project.
+
+---
+
 <p align="center">
   <img src="logo.png" alt="Rembg Logo" width="600" />
 </p>
@@ -88,6 +95,17 @@ Once `onnxruntime-rocm` is installed and working, install rembg with ROCm suppor
 pip install "rembg[rocm]" # for library
 pip install "rembg[rocm,cli]" # for library + cli
 ```
+
+### GPU support (Windows/DirectML)
+
+DirectML support requires the `onnxruntime-directml` package, which is only available on Windows.
+
+```bash
+pip install "rembg[dml]" # for library
+pip install "rembg[dml,cli]" # for library + cli
+```
+
+When `onnxruntime-directml` is installed, the DirectML execution provider is selected automatically.
 
 ## Usage as a CLI
 

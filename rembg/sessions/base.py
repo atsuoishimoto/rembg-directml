@@ -23,6 +23,8 @@ class BaseSession:
                 and "CUDAExecutionProvider" in ort.get_available_providers()
             ):
                 providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+            elif "DmlExecutionProvider" in ort.get_available_providers():
+                providers = ["DmlExecutionProvider", "CPUExecutionProvider"]
             elif (
                 device_type[0:3] == "GPU"
                 and "ROCMExecutionProvider" in ort.get_available_providers()
@@ -32,6 +34,11 @@ class BaseSession:
                 providers = ["OpenVINOExecutionProvider", "CPUExecutionProvider"]
             else:
                 providers = ["CPUExecutionProvider"]
+
+        if "DmlExecutionProvider" in providers:
+            # The DirectML execution provider does not support memory pattern
+            # optimization.
+            sess_opts.enable_mem_pattern = False
 
         self.inner_session = ort.InferenceSession(
             str(self.__class__.download_models(*args, **kwargs)),
