@@ -1,5 +1,5 @@
 > [!WARNING]
-> **This is an experimental project to add DirectML support to [rembg](https://github.com/danielgatis/rembg).**
+> **This is an experimental project to add DirectML and Windows ML support to [rembg](https://github.com/danielgatis/rembg).**
 > This repository is for internal verification purposes only and must not be used by third parties.
 > After verification, the changes here will be fed back to the upstream rembg project.
 
@@ -106,6 +106,39 @@ pip install "rembg[dml,cli]" # for library + cli
 ```
 
 When `onnxruntime-directml` is installed, the DirectML execution provider is selected automatically.
+
+### GPU/NPU support (Windows ML)
+
+[Windows ML](https://learn.microsoft.com/en-us/windows/ai/new-windows-ml/overview) dynamically downloads and manages hardware-specific execution providers (GPU and NPU) on Windows 11. It requires the `onnxruntime-windowsml` and `windowsml` packages, which are only available on Windows.
+
+```bash
+pip install "rembg[winml]" # for library
+pip install "rembg[winml,cli]" # for library + cli
+```
+
+When these packages are installed, the best execution provider for the device is selected automatically from the installed providers. Hardware-specific providers can be listed and downloaded with the `e` command (downloading can take a few minutes; without it, the bundled DirectML provider is used):
+
+```bash
+rembg e        # download execution providers
+rembg e --list # list execution providers and their state
+```
+
+> **Note:** Acquiring execution providers through the Windows ML catalog requires Windows 11, version 24H2 or greater. Execution providers are delivered through Windows Update, so `rembg e` fails (after a long wait) while Windows Update is paused.
+
+> **Note:** Some execution providers (e.g. NVIDIA TensorRT-RTX) compile the model at
+> session creation. For large models this can take more than a minute, and it happens
+> on every process start. If startup time matters more than inference speed, pin the
+> bundled DirectML provider instead:
+>
+> ```python
+> session = new_session("birefnet-general", providers=["DmlExecutionProvider", "CPUExecutionProvider"])
+> ```
+>
+> or with the CLI: `rembg i -x '{"providers": ["DmlExecutionProvider", "CPUExecutionProvider"]}' ...`
+>
+> ONNX Runtime can also pre-compile a model once and reuse the result
+> (`onnxruntime.ModelCompiler`), which eliminates this startup cost. rembg does not
+> implement this compilation cache yet.
 
 ## Usage as a CLI
 

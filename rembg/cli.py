@@ -16,6 +16,7 @@ except ImportError:
     print('    pip install "rembg[cpu,cli]"  # for CPU')
     print('    pip install "rembg[gpu,cli]"  # for NVIDIA/CUDA GPU')
     print('    pip install "rembg[dml,cli]"  # for Windows/DirectML GPU')
+    print('    pip install "rembg[winml,cli]"  # for Windows ML GPU/NPU')
     print()
     print(
         "For more information, see: https://github.com/danielgatis/rembg#installation"
