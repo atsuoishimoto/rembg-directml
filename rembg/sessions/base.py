@@ -6,6 +6,8 @@ import onnxruntime as ort
 from PIL import Image
 from PIL.Image import Image as PILImage
 
+from .. import winml
+
 
 class BaseSession:
     """This is a base class for managing a session with a machine learning model."""
@@ -16,6 +18,15 @@ class BaseSession:
 
         if "providers" in kwargs and isinstance(kwargs["providers"], list):
             providers = kwargs.pop("providers")
+        elif winml.winml_ort_installed():
+            # Let Windows ML choose the best execution provider for the
+            # device. The selection policy cannot be combined with an explicit
+            # providers list.
+            winml.register_eps()
+            sess_opts.set_provider_selection_policy(
+                ort.OrtExecutionProviderDevicePolicy.MAX_PERFORMANCE
+            )
+            providers = []
         else:
             device_type = ort.get_device()
             if (
@@ -35,11 +46,6 @@ class BaseSession:
             else:
                 providers = ["CPUExecutionProvider"]
 
-        if "DmlExecutionProvider" in providers:
-            # The DirectML execution provider does not support memory pattern
-            # optimization.
-            sess_opts.enable_mem_pattern = False
-
         self.inner_session = ort.InferenceSession(
             str(self.__class__.download_models(*args, **kwargs)),
             sess_options=sess_opts,
@@ -53,7 +59,7 @@ class BaseSession:
         std: Tuple[float, float, float],
         size: Tuple[int, int],
         *args,
-        **kwargs
+        **kwargs,
     ) -> Dict[str, np.ndarray]:
         im = img.convert("RGB").resize(size, Image.Resampling.LANCZOS)
 
