@@ -126,8 +126,17 @@ rembg e --list # list execution providers and their state
 > **Note:** Acquiring execution providers through the Windows ML catalog requires Windows 11, version 24H2 or greater. Execution providers are delivered through Windows Update, so `rembg e` fails (after a long wait) while Windows Update is paused.
 
 > **Note:** Some execution providers (e.g. NVIDIA TensorRT-RTX) compile the model at
-> session creation. For large models this can take more than a minute, and it happens
-> on every process start. If startup time matters more than inference speed, pin the
+> session creation. For large models this can take more than a minute. rembg caches
+> the compiled model next to the downloaded one
+> (`~/.u2net/<model>.compiled-<key>.onnx`), so this cost is paid only once: on first
+> use, or ahead of time with:
+>
+> ```bash
+> rembg d --winml-compile birefnet-general
+> ```
+>
+> The cache is machine specific and is rebuilt automatically when the set of
+> installed execution providers changes. To skip the compilation entirely, pin the
 > bundled DirectML provider instead:
 >
 > ```python
@@ -135,10 +144,6 @@ rembg e --list # list execution providers and their state
 > ```
 >
 > or with the CLI: `rembg i -x '{"providers": ["DmlExecutionProvider", "CPUExecutionProvider"]}' ...`
->
-> ONNX Runtime can also pre-compile a model once and reuse the result
-> (`onnxruntime.ModelCompiler`), which eliminates this startup cost. rembg does not
-> implement this compilation cache yet.
 
 ## Usage as a CLI
 

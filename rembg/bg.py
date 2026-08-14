@@ -1,4 +1,5 @@
 import io
+import os
 import sys
 from enum import Enum
 from typing import Any, List, Optional, Tuple, Union, cast
@@ -29,6 +30,7 @@ from pymatting.util.util import stack_images
 from scipy.ndimage import binary_erosion, gaussian_filter
 from skimage.morphology import disk, opening
 
+from . import winml
 from .session_factory import new_session
 from .sessions import sessions, sessions_names, sessions_names_downloadable
 from .sessions.base import BaseSession
@@ -204,10 +206,17 @@ def fix_image_orientation(img: PILImage) -> PILImage:
     return cast(PILImage, ImageOps.exif_transpose(img))
 
 
-def download_models(models: tuple[str, ...]) -> None:
+def download_models(models: tuple[str, ...], winml_compile: bool = False) -> None:
     """
     Download models for image processing.
     """
+    if winml_compile and (not winml.winml_ort_installed() or winml.list_eps() is None):
+        print("--winml-compile requires Windows ML support.", file=sys.stderr)
+        print("Please install rembg with Windows ML support:", file=sys.stderr)
+        print(file=sys.stderr)
+        print('    pip install "rembg[winml,cli]"', file=sys.stderr)
+        sys.exit(1)
+
     if len(models) == 0:
         print("No models specified, downloading all models")
         models = tuple(sessions_names_downloadable)
@@ -222,9 +231,17 @@ def download_models(models: tuple[str, ...]) -> None:
         else:
             print(f"Downloading model: {model}")
             try:
-                session.download_models()
+                path = session.download_models()
             except Exception as e:
                 print(f"Error downloading model: {e}")
+                continue
+            if winml_compile:
+                if isinstance(path, (str, os.PathLike)):
+                    winml.get_compiled_model(str(path))
+                else:
+                    # e.g. sam, whose custom __init__ never takes the
+                    # Windows ML path
+                    print(f"Skipping compile for {model}: not supported")
 
 
 def remove(

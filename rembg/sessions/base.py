@@ -16,9 +16,11 @@ class BaseSession:
         """Initialize an instance of the BaseSession class."""
         self.model_name = model_name
 
+        use_winml = False
         if "providers" in kwargs and isinstance(kwargs["providers"], list):
             providers = kwargs.pop("providers")
         elif winml.winml_ort_installed():
+            use_winml = True
             # Let Windows ML choose the best execution provider for the
             # device. The selection policy cannot be combined with an explicit
             # providers list.
@@ -46,8 +48,12 @@ class BaseSession:
             else:
                 providers = ["CPUExecutionProvider"]
 
+        model_path = str(self.__class__.download_models(*args, **kwargs))
+        if use_winml:
+            model_path = winml.get_compiled_model(model_path)
+
         self.inner_session = ort.InferenceSession(
-            str(self.__class__.download_models(*args, **kwargs)),
+            model_path,
             sess_options=sess_opts,
             providers=providers,
         )
