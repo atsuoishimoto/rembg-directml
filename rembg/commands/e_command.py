@@ -2,7 +2,7 @@ import sys
 
 import click
 
-from ..winml import download_eps, list_eps, winml_ort_installed
+from ..winml import download_eps, epcatalog_available, list_eps
 
 
 @click.command(  # type: ignore
@@ -19,7 +19,7 @@ def e_command(list_only: bool) -> None:
     """
     Download or list Windows ML execution providers
     """
-    if not winml_ort_installed() or list_eps() is None:
+    if not epcatalog_available() or list_eps() is None:
         print(
             "The Windows ML execution provider catalog is not available.",
             file=sys.stderr,

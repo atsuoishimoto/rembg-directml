@@ -1,7 +1,5 @@
-import functools
 import glob
 import hashlib
-import importlib.metadata
 import os
 import sys
 
@@ -10,19 +8,20 @@ import onnxruntime as ort
 try:
     from windowsml import EpCatalog, EpReadyState
 
-    _winml_available = True
+    _epcatalog_available = True
 except ImportError:
-    _winml_available = False
+    _epcatalog_available = False
 
 
-@functools.cache
-def winml_ort_installed() -> bool:
-    """Whether onnxruntime-windowsml (a separate package from windowsml) is installed."""
-    try:
-        importlib.metadata.distribution("onnxruntime-windowsml")
-        return True
-    except importlib.metadata.PackageNotFoundError:
-        return False
+def epcatalog_available() -> bool:
+    """Whether Windows ML execution providers can be used.
+
+    Requires the Windows ML EP catalog (the windowsml package) and an
+    onnxruntime build with the plugin EP API (1.23+).
+    """
+    return _epcatalog_available and hasattr(
+        ort, "register_execution_provider_library"
+    )
 
 _winml_eps_registered = False
 
@@ -44,7 +43,7 @@ def register_eps() -> None:
 
     _winml_eps_registered = True
 
-    if not _winml_available:
+    if not epcatalog_available():
         return
 
     with EpCatalog() as catalog:
@@ -80,7 +79,7 @@ def get_compiled_model(model_path: str) -> str:
     provider; the last case is remembered in a marker file so it is not
     retried on every process start.
     """
-    if not (_winml_available and winml_ort_installed()):
+    if not epcatalog_available():
         return model_path
 
     register_eps()
@@ -147,7 +146,7 @@ def list_eps():
     Returns a list of (name, version, ready_state) tuples, or None if the
     windowsml package is not installed.
     """
-    if not _winml_available:
+    if not _epcatalog_available:
         return None
 
     with EpCatalog() as catalog:
@@ -159,7 +158,7 @@ def list_eps():
 
 def download_eps() -> None:
     """Download Windows ML execution providers that are not yet installed."""
-    if not _winml_available:
+    if not _epcatalog_available:
         return
 
     with EpCatalog() as catalog:

@@ -210,7 +210,7 @@ def download_models(models: tuple[str, ...], winml_compile: bool = False) -> Non
     """
     Download models for image processing.
     """
-    if winml_compile and (not winml.winml_ort_installed() or winml.list_eps() is None):
+    if winml_compile and (not winml.epcatalog_available() or winml.list_eps() is None):
         print("--winml-compile requires Windows ML support.", file=sys.stderr)
         print("Please install rembg with Windows ML support:", file=sys.stderr)
         print(file=sys.stderr)

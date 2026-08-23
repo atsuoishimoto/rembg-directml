@@ -19,7 +19,7 @@ class BaseSession:
         use_winml = False
         if "providers" in kwargs and isinstance(kwargs["providers"], list):
             providers = kwargs.pop("providers")
-        elif winml.winml_ort_installed():
+        elif winml.epcatalog_available():
             use_winml = True
             # Let Windows ML choose the best execution provider for the
             # device. The selection policy cannot be combined with an explicit
